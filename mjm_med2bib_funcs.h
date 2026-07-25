@@ -165,8 +165,9 @@ MM_MSG(MMPR4(__FUNCTION__,pii,uin,nurl))
 IdxTy rcr=Recurse(in,out,nurl,1);
 // file:///tmp/chromate_downloads/foodoo.S0166223600020312.ris
 // TODO need to get this somewhere... 
-//const StrTy n2url="file:///tmp/chromate_downloads/foodoo."+pii+".ris"; // S0166223600020312.ris
-const StrTy n2url="file:///home/marchywka/Downloads/foodoo."+pii+".ris"; // S0166223600020312.ris
+// 2026-07-25 change back to match chromate lol. 
+const StrTy n2url="file:///tmp/chromate_downloads/foodoo."+pii+".ris"; // S0166223600020312.ris
+//const StrTy n2url="file:///home/marchywka/Downloads/foodoo."+pii+".ris"; // S0166223600020312.ris
 IdxTy rcr2=Recurse(in,out,n2url,0);
 
 
@@ -455,7 +456,7 @@ MM_ERR(MMPR4(cmd,ufic,pmcid,uin))
 // this afck fals to lod in fking chrome...
 
 //IdxTy murc=RecurseIf(in,out,url, ufic);
-// this bibtex is fucked up anyway, just do meta(html)
+// this bibtex is fcked up anyway, just do meta(html)
 // % mjmhandler: toobib handlegsmeta(html)
 
 //Grc grc=in.getter().normalget(fntemp,ufic,2048);
@@ -5021,7 +5022,7 @@ const bool all=in.collect_all();
 // setting bit 0 will force it to use the scriupt "me -bro" 
 // otherwise do internally and there wa s a bug in quote.. 
 // but it still needs "dump dom" or it resturns pdf of the screen
-// 2025-08 assfuck 
+// 2025-08 assfck 
 //Grc grc=in.getter().meget(fn,uin,1);
 Grc grc=in.getter().normalget(fn,uin,0);
 
@@ -5034,10 +5035,10 @@ const IdxTy ldjrc=handleldjson2(in,out,0);
 const IdxTy ndone=out.found();
 // need to manually fix this crap now 2025-08
 MM_ERR(MMPR4(nstart,ndone,fnbib,__FUNCTION__))
-// another day of math physica ad medicien turned into a fucking
-// ASSFUCK fixing fucked up shit website scraping shit tof no fucking
-// ASSFCKG reason RUFK and it still does't fucking work the output keeps
-// changing FUCK 
+// another day of math physica ad medicien turned into a fcking
+// ASFCK fixing fcked up sht website scraping shit tof no fcking
+// ASSFCKG reason RUFK and it still does't fcking work the output keeps
+// changing FCK 
 if (ndone>nstart)
 {
 // out stores attempts with lot of info including a

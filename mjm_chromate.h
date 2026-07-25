@@ -1341,11 +1341,11 @@ void BroWorking(const StrTy & url)
 {
 m_bro="/opt/google/chrome/chrome  --remote-debugging-port=23000  --user-data-dir=/tmp/ --profile-directory=Default --app=\"data:text/html,<html><body><script>window.moveTo(10,10);window.resizeTo(300,300);window.location.assign(\\\""+url+"\\\");</script></body></html>\"";
 }
-// anothger fucking infinite fucking time sink on security that
-// just fucking gets diabled to make any fucking simple thing fucking
-// work FUCK
+// anothger fcking infinite fcking time sink on security that
+// just fcking gets diabled to make any fcking simple thing fcking
+// work FCK
 // the azzfukker has to be set in the fuking menu or edit the fing
-// json which is now saved for restore. Edit eh fucking file fuk 
+// json which is now saved for restore. Edit eh fcking file fuk 
 void BroRender(const StrTy & url )
 {
 Ss ss; ss<<m_port;
@@ -1458,10 +1458,10 @@ m_tmp_dir="/tmp";
 // If you change this, the RG link displays the pdf isntead of trying 
 // to download its like a permissions problem another dum azz secutty
 // feature to nuje more time wasted avoiding it than using it wtfck.
-// just us ght FUCKING ~/Downloads fucking fold er 
+// just us ght FUCKING ~/Downloads fcking fold er 
 // this has to match the assfuk jhson fuk 
 m_download_path="chromate_downloads";
-//m_download_path="Downloads/fucker/";
+//m_download_path="Downloads/fcker/";
 m_download_dir=m_tmp_dir+"/"+m_download_path;
 m_tmp_dir="/tmp";
 m_profile="Default";
@@ -2422,10 +2422,10 @@ m_download_dir=m_tmp_dir+"/"+m_download_path;
 LatestDloadKluge(1);
 MM_MSG(" stupid download for research gate  check Pref file "<<MMPR(m_download_dir))
 
-// fucking ignored now? FUCK
+// fcking ignored now? FCK
 //m_download_path="Downloads";
 //m_download_dir="/home/marchywka/"+m_download_path;
-// fucking ignored now? FUCK
+// fcking ignored now? FCK
 
 
 //m_download_dir=m_download_path;

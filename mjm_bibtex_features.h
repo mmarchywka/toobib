@@ -153,7 +153,7 @@ const ChCast c= ( unsigned char)  ( p[i]) ;
 //MM_ERR(MMPR3(i,Ch(c),int(state)))
 switch (state)
 {
-// fucking compiler fuck 
+// fucking compiler fck 
 case  IdxTy(BAD) : { if (c=='1'){start=i;  state=1;}  break; }  
 // allow leading junk 
 case 1 :{ if (c=='0'){ state=2; break;} if (c=='1'){ start=i;  state=1;}  break;  }  
