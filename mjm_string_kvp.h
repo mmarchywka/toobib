@@ -90,7 +90,6 @@ IdxTy parse(Map & m, const StrTy & s, const IdxTy flags=0)
 { return Parse(m,s,flags); } 
 IdxTy parse(Vector & v,Map & m, const StrTy & s, const IdxTy flags=0)
 { return Parse(v,m,s,flags); } 
-
 //StrTy make_string(Vector & v,Map & m, const StrTy & s, const IdxTy flags=0)
 //{ return Parse(v,m,s,flags); } 
 
@@ -378,6 +377,10 @@ StrTy encoded(const IdxTy flags=0) const
  StrKvp kvp;
 return kvp.encoded(m_map);
 } // encoded
+template <class Tv> 
+bool evaluate_range(Tv & selvec,const StrTy & fn, const IdxTy flags) const
+{ return EvaluateRange(selvec,fn,flags); } 
+
 template <class Tv> void split(Tv & v,const StrTy & x, const char cep)
 {
 const IdxTy sz=x.length();

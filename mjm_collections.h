@@ -1276,10 +1276,17 @@ void save_ssv(const StrTy & fn, const IdxTy  flags=0)  const
 std::ofstream ofs(fn);
 ofs<<dump_ssv();
 }
+void save_bar(const StrTy & fn)  const
+{
+std::ofstream ofs(fn);
+ofs<<dump_bar();
+}
+
 
 
 // TODO FIXME add a latex output option 
 // should have a sg to dump to a srream 
+StrTy dump_bar( ) const { return dump(0,"|"); } 
 StrTy dump_ssv( ) const { return dump(1+2+128+1024," "); } 
 StrTy dump_ssv_unsafe( ) const { return dump(1+2," "); } 
 StrTy dump( const IdxTy flags=0,const StrTy &  s=" ",const IdxTy maxlines=0) const

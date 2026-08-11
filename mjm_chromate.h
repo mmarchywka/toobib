@@ -1341,6 +1341,23 @@ void BroWorking(const StrTy & url)
 {
 m_bro="/opt/google/chrome/chrome  --remote-debugging-port=23000  --user-data-dir=/tmp/ --profile-directory=Default --app=\"data:text/html,<html><body><script>window.moveTo(10,10);window.resizeTo(300,300);window.location.assign(\\\""+url+"\\\");</script></body></html>\"";
 }
+
+void BroMakeTemp(const StrTy & url)
+{
+/*
+/home/scripts/script_data/srecord/total.dat: 1583  google-chrome-stable --headless --disable-gpu --user-data-dir="/home/marchywka/.config/google-chrome/"   --disable-plugins --print-to-pdf="xxx.pdf"   "https://www.academia.edu/download/65738470/covid19.pdf"
+/home/scripts/script_data/srecord/total.dat: 1583  google-chrome-stable --headless --disable-gpu --user-data-dir="/home/marchywka/.config/google-chrome/"   --disable-plugins --print-to-pdf="xxx.pdf"   "https://www.academia.edu/download/65738470/covid19.pdf"
+/home/scripts/script_data/srecord/total.dat: 2080  google-chrome-stable --headless --disable-gpu --print-to-pdf="xxx.pdf" ./2022GA500-2-6-15_43.html 
+
+
+*/
+
+
+m_bro_make_profile="/opt/google/chrome/chrome  --user-data-dir=/tmp/ --profile-directory=Default  --disable-gpu --disable-plugins --print-to-pdf=\"dummy_default.pdf\" \"http://127.0.0.1\"  ";
+}
+
+
+
 // anothger fcking infinite fcking time sink on security that
 // just fcking gets diabled to make any fcking simple thing fcking
 // work FCK
@@ -1353,10 +1370,14 @@ Ss ss; ss<<m_port;
 // removing quotes makes it download but to default user dir wtf 
 //m_bro="/opt/google/chrome/chrome --no-sandbox   --enable-logging=stderr  --remote-debugging-port="+ss.str()+"  --user-data-dir=/tmp/ --profile-directory=Default"
 // making this verbose hangs too much output for hand to keep up doh 
-m_bro="/opt/google/chrome/chrome  --enable-logging=stderr  --remote-debugging-port="+ss.str()+"  --user-data-dir=/tmp/ --profile-directory="+m_profile 
+m_bro="/opt/google/chrome/chrome  --disable-blink-features=AutomaticControlled  --disable-plugins --disable-gpu  --enable-logging=stderr  --remote-debugging-port="+ss.str()+"  --user-data-dir=/tmp/ --profile-directory="+m_profile 
 //+"  --download.default_directory=\""+m_download_dir+"\""
 //+"  --savefile.default_directory=\""+m_download_dir+"\""
-+"  --app=\"data:text/html,<html><body><script>"+dwb()+"window.moveTo(10,10);window.resizeTo(300,300);window.location.assign(\\\""+url+"\\\");</script></body></html>\"";
++"  --app=\"data:text/html,<html><body><script>"+dwb()
++
+" delete Object.getPrototypeOf(navigator).webdriver;" 
+
++"window.moveTo(10,10);window.resizeTo(300,300);window.location.assign(\\\""+url+"\\\");</script></body></html>\"";
 
 }
 void BaseBro(const IdxTy flags=0)
@@ -1433,13 +1454,32 @@ return fi;
  2453  ls -al /tmp/chromate_downloads/
 
 */
+// Duplicated code from getter doh 
+bool Exists(const StrTy & fn, const IdxTy flags=0) // const
+{
+Blob out,err,data;
+StrTy cmd=StrTy("stat ")+fn;
+IdxTy c=m_hand.fileio(out,err,data,cmd);
+//MM_ERR(MMPR3(c,cmd,StrTy(err)));
+return (c==0);
+} // Exists
+
 // this removes download cookie but also any security
 // check cookie and it has to ask all the fing time azzfu
 void FixProfile(const StrTy & dir, const StrTy & prof, const IdxTy flags=9)
 {
+if ( true) { MM_ERR( " omit profile fix for test ") ; return; } 
 if (dir!="/tmp") return;
 const bool omit_cookies=Bit(flags,0);
 const StrTy srcdir="/home/documents/cpp/proj/toobib";
+if (!Exists("/tmp/Default")) 
+{
+BroMakeTemp(StrTy());
+//m_bro_make_profile="/opt/google/chrome/chrome  --user-data-dir=/tmp/ --profile-directory=Default  --disable-gpu --disable-plugins --print-to-pdf=\"dummy_default.pdf\"  ";
+Exec(m_bro_make_profile);
+}
+// doh this copes to Default file if Default dir does not exist doh.
+// but first needs chrome to make the dir 
 Exec("cp "+srcdir+"/Preferences "+dir+"/"+prof);
 if (!omit_cookies) Exec("cp "+srcdir+"/Cookies "+dir+"/"+prof);
 
@@ -2779,6 +2819,7 @@ IdxTy m_port;
 StrTy m_fifo;
 StrTy m_bro_name, m_options,m_port_option,m_user_dir,m_user_profile;
 StrTy m_bro;
+StrTy m_bro_make_profile; // for making a tmp profile 
 StrTy m_bro_ver;
 StrTy m_bro_brand;
 StrTy m_ua,m_current_ua;
