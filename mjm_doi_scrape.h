@@ -183,8 +183,14 @@ MM_ERR(" searching "<<MMPR2(abs.length(),b.size()))
 MM_LOOP(ii,v)
 {
 // these have a trailing quote doh 
+// NoCite : 2026-11-30 TODO this is dangerous need to scrape WITH
+// string number for that pattern... 
 IdxTy loc=StrUtil::indexOf(abs.c_str(),(*ii).c_str());
-MM_ERR(MMPR3(loc,idx,(*ii).c_str()))
+StrTy leader=StrTy();
+int  xloc=int(loc)-20;
+if (xloc<0) xloc=0;
+leader=StrTy(b.ptr()+xloc,20);
+MM_ERR(MMPR4(loc,idx,(*ii).c_str(),leader))
 vidx[idx]=loc;
 ++idx;
 }
@@ -343,11 +349,19 @@ return  ScrapeList( v,  pfx, b, methods,  type,   flags);
 
 template <class Td> AccessTy ScrapeFile(Td & v, const StrTy & fn, const IdxTy flags)
 {
-const StrTy pfx="cat \""+fn+"\" |";
+//const StrTy pfx="cat \""+fn+"\" |";
+const StrTy pfx="cat \""+fn+"\" |"+NoCite()+" | ";;
+const StrTy loadcmd="cat \""+fn+"\" |"+NoCite();
 MM_ERR(" scraping file "<<MMPR2(fn,pfx))
 // the sorter now needs the blod loaded
 Blob b;
 b.load(fn);
+//Blob in,out,err;
+//StrTy cmd="echo \""+url+"\" | " + m_udoi;
+//IdxTy c=m_hand.fileio(out,err,in,cmd);
+Blob in,err;
+IdxTy c=m_hand.fileio(b,err,in,loadcmd);
+
 MM_ERR(" scrape blob size "<<MMPR3(b.size(),StrTy(b).length(),fn))
 //return ScrapeBlob(v,pfx,Blob(),flags);
 return ScrapeBlob(v,pfx,b,flags);
@@ -463,7 +477,13 @@ canhandle=`cat "$fn" | grep -i "doi=" | sed -e 's/doi=/\ndoi /gi' | sed -e 's/[<
 // grep -a -i "doi[=:]"  | sed -e 's/.*doi[:=]/\ndoi=/gi' | sed -e 's/["]//g'| sed -e "s/'//g" |  sed -e 's/[^/()0-9a-zA-Z.=% -].*/\n/g'  |  grep "^doi=" | sed -e 's/doi=//i'  |  awk '{print $1}'  | head -n 1
 
 
+StrTy NoCite() const
+{
+ return StrTy("sed -e 's/citation_doi....../mjmdrop/g' "); } 
+
 void Init() { 
+// https://www.mdpi.com/2072-6643/14/23/5042
+// 2026-11-30 has citation_doi before article doi wtf
 
  m_gate_out_refs=!false;
 //m_isolate_10=" grep 10 | perl -pe 's/.*?10/10/' | sed -e 's/ /\\n/g' | grep \"10\\.\"";
@@ -476,21 +496,26 @@ m_isolate_10=" grep 10 | perl -pe 's/.*?10\\./10./' | sed -e 's/ /\\n/g' | grep 
 m_doised2="  sed -e 's/[^-()/:a-zA-Z_0-9.].*//' ";
 // doifromutl
 //m_udoi="strings -n 1 |  sed -e 's/.*\\(\\/10\\.[0-9][0-9]*\\/[^;&?#]*\\).*/\\1/' | grep -v \"^http://\\|^https://\"  | sed -e 's/\\/full$//'| sed -e 's/^\\///'"; 
-m_udoi="strings -n 1 |  sed -e 's/.*\\(\\/10\\.[0-9][0-9]*\\/[^;&?#]*\\).*/\\1/' | grep -v \"^http://\\|^https://\"  | sed -e 's/[\\/.]pdf[?].*//' | sed -e 's/[\\/.]pdf$//' |  sed -e 's/\\/full$//'| sed -e 's/^\\///'"; 
+//m_udoi="strings -n 1 |  sed -e 's/.*\\(\\/10\\.[0-9][0-9]*\\/[^;&?#]*\\).*/\\1/' | grep -v \"^http://\\|^https://\"  | sed -e 's/[\\/.]pdf[?].*//' | sed -e 's/[\\/.]pdf$//' |  sed -e 's/\\/full$//'| sed -e 's/^\\///'"; 
+m_udoi="strings -n 1 |"+NoCite()+"|  sed -e 's/.*\\(\\/10\\.[0-9][0-9]*\\/[^;&?#]*\\).*/\\1/' | grep -v \"^http://\\|^https://\"  | sed -e 's/[\\/.]pdf[?].*//' | sed -e 's/[\\/.]pdf$//' |  sed -e 's/\\/full$//'| sed -e 's/^\\///'"; 
 // doisfrommeta 
 //m_mdoi=def_doised2+ "; sed -e 's/<meta name=/\\n<meta name=/g' | sed -e 's/[}>]/&\\n/g' | grep -a  citation_doi | sed -e 's/.*content=\"//' | sed -e 's/\".*//' |doised2 | sed -e 's/ .*//g'| grep 10 | head -n 1";
 //m_mdoi= "strings -n 1 |  sed -e 's/<meta name=/\\n<meta name=/g' | sed -e 's/[}>]/&\\n/g' | grep -a  citation_doi | sed -e 's/.*content=\"//' | sed -e 's/\".*//' |"+m_doised2+" | sed -e 's/ .*//g'| grep 10 | head -n 1";
-m_ddoi= "strings -n 1 |  sed -e 's/http/\\nhttp/ig' | sed -e 's/[)}>]/\\n/g' | grep -a  doi\\.org | sed -e 's/.*doi.org.//' | sed -e 's/\".*//' |"+m_doised2+" | sed -e 's/ .*//g'| "+m_isolate_10+ "| head -n 1";
+//m_ddoi= "strings -n 1 |  sed -e 's/http/\\nhttp/ig' | sed -e 's/[)}>]/\\n/g' | grep -a  doi\\.org | sed -e 's/.*doi.org.//' | sed -e 's/\".*//' |"+m_doised2+" | sed -e 's/ .*//g'| "+m_isolate_10+ "| head -n 1";
+m_ddoi= "strings -n 1 | "+NoCite()+"|  sed -e 's/http/\\nhttp/ig' | sed -e 's/[)}>]/\\n/g' | grep -a  doi\\.org | sed -e 's/.*doi.org.//' | sed -e 's/\".*//' |"+m_doised2+" | sed -e 's/ .*//g'| "+m_isolate_10+ "| head -n 1";
 // content="English"/> <meta name="citation_doi" content="10.5555/uri:pii:0039606086902928"/> <
-m_mdoi= "strings -n 1 |  sed -e 's/<meta name=/\\n<meta name=/g' | sed -e 's/[}>]/&\\n/g' | grep -a  citation_doi | sed -e 's/.*content=\"//' | sed -e 's/\".*//' |"+m_doised2+" | sed -e 's/ .*//g'| "+m_isolate_10+ "| head -n 1";
+//m_mdoi= "strings -n 1 |  sed -e 's/<meta name=/\\n<meta name=/g' | sed -e 's/[}>]/&\\n/g' | grep -a  citation_doi | sed -e 's/.*content=\"//' | sed -e 's/\".*//' |"+m_doised2+" | sed -e 's/ .*//g'| "+m_isolate_10+ "| head -n 1";
+m_mdoi= "strings -n 1 |"+NoCite()+"|  sed -e 's/<meta name=/\\n<meta name=/g' | sed -e 's/[}>]/&\\n/g' | grep -a  citation_doi | sed -e 's/.*content=\"//' | sed -e 's/\".*//' |"+m_doised2+" | sed -e 's/ .*//g'| "+m_isolate_10+ "| head -n 1";
 // doisfromtext 
 //m_tdoi="grep -a -i \"doi[=:]\"  | sed -e 's/.*doi[:=]/\\ndoi=/gi' | sed -e 's/[\"]//g'| sed -e \"s/'//g\" |  sed -e 's/[^/()0-9a-zA-Z.=% -].*/\\n/g'  |  grep \"^doi=\" | sed -e 's/doi=//i'  |  awk '{print $1}'  | head -n 1";
 // this should not be done if there is a citation_blah but just in case
 // remove it 
-m_tdoi="strings -n 1 | grep -v -i \"citation_reference\\|ref-cit\" |   grep -a -i \"doi[=:]\"  | sed -e 's/.*doi[:=]/\\ndoi=/gi' | sed -e 's/[\"]//g'| sed -e \"s/'//g\" |  sed -e 's/[^/()0-9a-zA-Z.=% -].*/\\n/g'  |  grep \"^doi=\" | sed -e 's/doi=//i'  |  awk '{print $1}'| "+m_isolate_10;
+//m_tdoi="strings -n 1 | grep -v -i \"citation_reference\\|ref-cit\" |   grep -a -i \"doi[=:]\"  | sed -e 's/.*doi[:=]/\\ndoi=/gi' | sed -e 's/[\"]//g'| sed -e \"s/'//g\" |  sed -e 's/[^/()0-9a-zA-Z.=% -].*/\\n/g'  |  grep \"^doi=\" | sed -e 's/doi=//i'  |  awk '{print $1}'| "+m_isolate_10;
+m_tdoi="strings -n 1 | "+NoCite()+"| grep -v -i \"citation_reference\\|ref-cit\" |   grep -a -i \"doi[=:]\"  | sed -e 's/.*doi[:=]/\\ndoi=/gi' | sed -e 's/[\"]//g'| sed -e \"s/'//g\" |  sed -e 's/[^/()0-9a-zA-Z.=% -].*/\\n/g'  |  grep \"^doi=\" | sed -e 's/doi=//i'  |  awk '{print $1}'| "+m_isolate_10;
 // handledoi thing 
  //m_hdoi="strings -n 1 |  grep -v -i \"citation_reference\\|ref-cit\" | grep -i \"doi=\" | sed -e 's/doi=/\\ndoi /gi' | sed -e 's/[<>]/\\n/g' | sed -e 's/doi [^0-9]*10/doi 10/g' |  sed -e 's/[\"<>]/\\n/g' | grep doi | awk '{print $2}'"; 
- m_hdoi="strings -n 1 |  grep -a -v -i \"citation_reference\\|ref-cit\" | grep -a -i \"doi=\" | sed -e 's/doi=/\\ndoi /gi' | sed -e 's/[<>]/\\n/g' | sed -e 's/doi [^0-9]*10/doi 10/g' |  sed -e 's/[\"<>]/\\n/g' | grep doi | awk '{print $2}'| "+m_isolate_10; 
+ //m_hdoi="strings -n 1 |  grep -a -v -i \"citation_reference\\|ref-cit\" | grep -a -i \"doi=\" | sed -e 's/doi=/\\ndoi /gi' | sed -e 's/[<>]/\\n/g' | sed -e 's/doi [^0-9]*10/doi 10/g' |  sed -e 's/[\"<>]/\\n/g' | grep doi | awk '{print $2}'| "+m_isolate_10; 
+ m_hdoi="strings -n 1 |"+NoCite()+"|  grep -a -v -i \"citation_reference\\|ref-cit\" | grep -a -i \"doi=\" | sed -e 's/doi=/\\ndoi /gi' | sed -e 's/[<>]/\\n/g' | sed -e 's/doi [^0-9]*10/doi 10/g' |  sed -e 's/[\"<>]/\\n/g' | grep doi | awk '{print $2}'| "+m_isolate_10; 
  m_arxiv="strings -n 1 | grep \"arXiv:\" | awk '{print $1}' | head -n 1  "; 
 
  // canhandle=`cat "$fn" | grep -v "data-journal" |doisfromtext`

@@ -22,6 +22,7 @@
 #include <stdexcept>
 #include <algorithm>
 
+#ifndef EXCLUDE_MJM_GLOBS_DEF
 namespace mjm_global_flags
 {
 
@@ -88,13 +89,32 @@ credit(const std::string & src, const std::string & v) { mm_credit(src,v); }
 } ; // credit
 
 }; // mjm_global_credits
+std::string MJM_BLANK(double d) { std::stringstream ss; if (d!=0) ss<<d; return ss.str(); } 
+#else
+namespace   mjm_global_credits {
+class credit{
+public:
+credit(const std::string & src, const std::string & v) ; 
+} ; //
+}; // ns 
+extern std::string MJM_BLANK(double d) ;
+namespace mjm_global_flags
+{
+extern bool mm_err_enable; 
+extern bool mm_delete_temps; 
+extern void push_verbose(const bool x );
 
 
+}; // mjm_global_flags
+
+#endif // EXCLUDE_MJM_GLOBS_DEF
+
+#define MM_SETGET(u,m_u,Ty) void u(const Ty & x) { m_u=x; } const Ty &  u()const  {return  m_u; } 
 #define MM_GETSET(t,x,y) const t & x()const  { return y; } void  x(const t & asdf )  { y=asdf; } 
 #define MM_GETSETP(t,x,y)  t * x()  { return y; } void  x( t * asdf )  { y=asdf; } 
 
 //#define SETGET(nm,mem,ty) void nm(const ty & x) { mem=x; } const ty & nm() const { return mem; }
-#define MM_SETGETSTATE(nm,flag,bit) void nm(const bool x) { MM_ERR("ASSFUCK "<<x)  Set(flag,bit,x); MM_ERR("shita "<<flag ) } const bool nm() const { return Bit(flag,bit); }
+#define MM_SETGETSTATE(nm,flag,bit) void nm(const bool x) { MM_ERR("AZZFCK "<<x)  Set(flag,bit,x); MM_ERR("shta "<<flag ) } const bool nm() const { return Bit(flag,bit); }
 
 
 
@@ -140,14 +160,14 @@ void global_io_lock_mutex() {  pthread_mutex_lock(mutex()); }
 void global_io_unlock_mutex() {  pthread_mutex_unlock(mutex()); } 
 }; 
 
-#define MM_ERR(msg) { { if ( mjm_global_flags::mm_err_enable) { std::cout.flush(); try { mjm_globals::global_io_lock_mutex(); std::cerr<< __FILE__<<__LINE__<<" "<<msg<<"\n";std::cerr.flush(); } catch (...) { mjm_globals::global_io_unlock_mutex(); throw ; } mjm_globals::global_io_unlock_mutex(); }}}
-#define MM_ERRF(msg) { { if ( mjm_global_flags::mm_err_enable) { std::cout.flush(); try { mjm_globals::global_io_lock_mutex(); std::cerr<<__FUNCTION__<<":"<< __FILE__<<__LINE__<<" "<<msg<<"\n";std::cerr.flush(); } catch (...) { mjm_globals::global_io_unlock_mutex(); throw ; } mjm_globals::global_io_unlock_mutex(); }}}
+#define MM_ERR(msg) { { if ( mjm_global_flags::mm_err_enable) { std::cout.flush(); try { mjm_globals::global_io_lock_mutex(); std::cerr<< __FILE__<<":"<<__LINE__<<" "<<msg<<"\n";std::cerr.flush(); } catch (...) { mjm_globals::global_io_unlock_mutex(); throw ; } mjm_globals::global_io_unlock_mutex(); }}}
+#define MM_ERRF(msg) { { if ( mjm_global_flags::mm_err_enable) { std::cout.flush(); try { mjm_globals::global_io_lock_mutex(); std::cerr<<__FUNCTION__<<":"<< __FILE__<<":"<<__LINE__<<" "<<msg<<"\n";std::cerr.flush(); } catch (...) { mjm_globals::global_io_unlock_mutex(); throw ; } mjm_globals::global_io_unlock_mutex(); }}}
 #else
 #ifdef MIXED_CERR_STREAMS
-#define MM_ERR(msg) {{ if ( mjm_global_flags::mm_err_enable) { std::stringstream ____ss; ____ss<< __FILE__<<__LINE__<<" "<<msg<<"\n"; fprintf(stderr,"%s",____ss.str().c_str()); std::cerr.flush();  }}} 
+#define MM_ERR(msg) {{ if ( mjm_global_flags::mm_err_enable) { std::stringstream ____ss; ____ss<< __FILE__<<":"<<__LINE__<<" "<<msg<<"\n"; fprintf(stderr,"%s",____ss.str().c_str()); std::cerr.flush();  }}} 
 #define MM_ERRF(msg) {{ if ( mjm_global_flags::mm_err_enable) { std::stringstream ____ss; ____ss<<__FUNCTION__<<":"<< __FILE__<<__LINE__<<" "<<msg<<"\n"; fprintf(stderr,"%s",____ss.str().c_str()); std::cerr.flush();  }}} 
 #else
-#define MM_ERR(msg) {if (mjm_global_flags::mm_err_enable) { std::cout.flush(); std::cerr<< __FILE__<<__LINE__<<" "<<msg<<"\n";std::cerr.flush(); }} 
+#define MM_ERR(msg) {if (mjm_global_flags::mm_err_enable) { std::cout.flush(); std::cerr<< __FILE__<<":"<<__LINE__<<" "<<msg<<"\n";std::cerr.flush(); }} 
 #define MM_ERRF(msg) {if (mjm_global_flags::mm_err_enable) { std::cout.flush(); std::cerr<< __FILE__<<__LINE__<<" "<<__FUNCTION__<<" "<<msg<<"\n";std::cerr.flush();} } 
 #endif //  MIXED_CERR_STREAMS
 
@@ -174,7 +194,7 @@ void global_io_unlock_mutex() {  pthread_mutex_unlock(mutex()); }
 //#define MMZ( val,ty) " "<<((val==ty())?"":QUOTE( val=))<<((val==ty())?"":val)
 #define MMZS( val)  ((StrTy(val)==StrTy(""))?"":" ")<<((StrTy(val)==StrTy(""))?"":QUOTE( val=))<<((StrTy(val)==StrTy(""))?StrTy(""):StrTy(val))
 
-std::string MJM_BLANK(double d) { std::stringstream ss; if (d!=0) ss<<d; return ss.str(); } 
+//std::string MJM_BLANK(double d) { std::stringstream ss; if (d!=0) ss<<d; return ss.str(); } 
 #define MMN( val) " "<<((val==0)?"":QUOTE( val=))<<MJM_BLANK(val)
 #define MMPR( val) " "<<QUOTE( val=)<<val
 #define MMPRS( val) " "<<QUOTE( val )<<" "<<val

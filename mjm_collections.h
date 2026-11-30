@@ -619,6 +619,17 @@ void load(const StrTy & fn ,const bool debug=false)
 std::ifstream  is(fn); //  =  std::cin;
 load(is,debug);
 }
+void load_file_in_str(const StrTy & s ,const bool debug=false)
+{
+//std::map<StrTy,IdxTy> m;
+//std::istream & is =  std::cin;
+//std::ifstream  is(fn); //  =  std::cin;
+Ss ss(s);
+load(ss,debug);
+}
+
+
+
 void load_lines(const StrTy & fn ,const bool debug=false)
 {
 //std::map<StrTy,IdxTy> m;

@@ -171,7 +171,8 @@ x=IdxTy(xx);
 y=IdxTy(yy);
 }
 // 2025 compiler coplains about hiding just a warnin fix later 
-#if 0
+// 2026-08 trying to buil mjm_zymo needs this lol 
+#ifdef  OLD_ZYMO_SIG 
 // normally coord xform should be fast but here vitual is ok 
 virtual void operator()(D & x, D & y, const D & xin, const D & yin)
 {
